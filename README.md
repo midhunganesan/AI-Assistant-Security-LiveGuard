@@ -1,6 +1,6 @@
-# Live Security Guard — AI Action Security Gateway
+# AI-Assistant-Security-LiveGuard — Live Security Guard
 
-**Live Security Guard** is a unified, zero-trust runtime security gateway sitting between AI agents and external tools. Every model-proposed action is routed through server-side authentication, strict canonical schema validation, a deterministic 7-dimension policy engine, adaptive threat correlation & synthetic decoy deception (ATEE/DTDE + external kill switch), controlled tool adapters, one-time action-bound human approvals, and a live Next.js SecOps console.
+**Live Security Guard** is a unified, zero-trust runtime security gateway sitting between AI agents and external tools. Every model-proposed action is routed through server-side authentication, strict canonical schema validation, a deterministic 7-dimension policy engine, adaptive threat correlation & synthetic decoy deception (ATEE/DTDE + external kill switch), controlled tool adapters, one-time action-bound human approvals, and an animated Next.js SecOps console.
 
 ---
 
@@ -40,7 +40,9 @@ Unified FastAPI Backend (http://127.0.0.1:8000)
 | **Member 1** | `backend_gateway/` | Authoritative FastAPI server, PBKDF2-HMAC-SHA256 auth & Bearer sessions, RBAC, 7-dimension deterministic policy engine, one-time approval digest verification, controlled execution broker, and unified `/api/v1` router (`unified_v1.py`). |
 | **Member 2** | `agent_module/` | `AgentOrchestrator`, `GatewayToolSuite`, `ProvenanceTracker`, deterministic `ThreatDetector`, `InProcessGatewayClient` / `HttpGatewayClient`, `SessionLifecycleHook` enforcement, and `agent_tasks` pause/resume persistence. |
 | **Member 3** | `member3-atee-dtde-killswitch/` | `ATEETracker` (Strike 1/2, `INTENSIVE_5M`, `EXTENDED_20M`, `EXTENDED_POST_20M`), `ATEEMonitorScheduler` (10s background worker), `DTDEEngine` & isolated static `DecoyStore`, `KillSwitchManager`, and `RecoveryManager`. |
-| **Member 4** | `member4-dashboard-audit-testing/` | Next.js 15 + React 19 + Tailwind v4 Operator Console (`frontend/`) with login/logout, Agent Console, Security Feed, Warning Drawer, Approval Inbox, Correlated Timeline, and 8+2 Attack/Benign Scenario Runner. |
+| **Member 4** | `member4-dashboard-audit-testing/` | Next.js 15 + React 19 + Tailwind v4 + Framer Motion Operator Console (`frontend/`) with login/logout, Agent Console, Security Feed, Warning Drawer, Approval Inbox, Correlated Timeline, and 8+2 Attack/Benign Scenario Runner. |
+| **Root Fixtures & E2E Tests** | `fixtures/`, `tests/` | Shared test fixtures and root/integrated end-to-end tests spanning Members 1–4. |
+| **Root Config & Launcher** | `start_app.ps1`, `pyproject.toml`, `requirements.txt`, `.env.example` | Unified Windows startup script, Python packaging/pytest configuration, dependencies, and environment template. |
 
 ---
 
@@ -82,7 +84,7 @@ All protected endpoints require `Authorization: Bearer <token>` from `POST /api/
 ## 6. Policy Engine, Approvals, Audit & Member 3 Deception Workflows
 
 - **7-Dimension Policy Engine (`DeterministicPolicyEngine`):** Evaluates `WHO` (identity & RBAC), `WHAT` (tool & operation), `WHERE` (realpath-contained `approved/` workspace, email domain rules, approved SQL views), `WHY` (active task ownership & tenant scope), `HOW_MUCH` (max bytes/rows/recipients), `CONTEXT` (untrusted provenance, `CRITICAL` risk signals, admin rules), and `APPROVAL`.
-- **Approval Workflow:** External non-unauthorized emails trigger `REQUIRE_APPROVAL`. Only `REVIEWER`/`ADMIN` in the same tenant can approve via `POST /api/v1/approvals/{id}/decision` (or `/api/approvals/{id}/decide`), which verifies `expected_payload_sha256`, TTL, and atomic `PENDING` transition, then revalidates policy + Member 3 kill switch and executes via `ControlledExecutionBroker`.
+- **Approval Workflow:** External emails to domains not on the unauthorized blocklist trigger `REQUIRE_APPROVAL`. Only `REVIEWER`/`ADMIN` in the same tenant can approve via `POST /api/v1/approvals/{id}/decision` (or `/api/approvals/{id}/decide`), which verifies `expected_payload_sha256`, TTL, and atomic `PENDING` transition, then revalidates policy + Member 3 kill switch and executes via `ControlledExecutionBroker`.
 - **Member 3 ATEE/DTDE & Kill Switch:** Strike 1 (`DENY`) initiates `INTENSIVE_5M` monitoring and serves static synthetic decoys (`fake_env`, `fake_credentials_json`, `fictional_confidential_doc`) when decoy policy permits. Strike 2 on the same `session_id` (even across tasks or tool pivots) triggers forced out-of-model suspension via `KillSwitchManager` + `AgentOrchestrator.stop_scheduling()`. Recovery requires `REVIEWER`/`ADMIN` authorization and restores least-privilege `file.read` scope while preserving all prior strikes.
 
 ---
@@ -97,6 +99,13 @@ All protected endpoints require `Authorization: Bearer <token>` from `POST /api/
 ---
 
 ## 8. Windows Installation & Startup
+
+**Prerequisites:** Python `>= 3.11` and Node.js (with `npm`).
+
+```powershell
+git clone https://github.com/midhunganesan/AI-Assistant-Security-LiveGuard.git
+cd AI-Assistant-Security-LiveGuard
+```
 
 ### Quick Start (PowerShell)
 ```powershell
